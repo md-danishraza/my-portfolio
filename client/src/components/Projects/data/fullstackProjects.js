@@ -79,8 +79,8 @@ export const fullstackProjects = [
       },
     ],
     links: {
-      live: "",
-      code: "https://github.com/md-danishraza",
+      live: "https://atlascub.in/",
+      code: "https://github.com/md-danishraza/atlascub-client",
     },
   },
   {
@@ -138,6 +138,7 @@ export const fullstackProjects = [
         detail:
           "Cashfree payment integration with server-side order verification and instant course/mentorship entitlement unlocking.",
       },
+      
     ],
     gallery: [
       {
@@ -160,10 +161,25 @@ export const fullstackProjects = [
         title: "Cashfree Multi-Step Enrollment",
         caption: "Verified payment pipeline with automated seat confirmation.",
       },
+      {
+        src: "/projects/prolearn/gallery-7.webp",
+        title: "",
+        caption: "",
+      },
+      {
+        src: "/projects/prolearn/gallery-8.webp",
+        title: "",
+        caption: "",
+      },
+      {
+        src: "/projects/prolearn/gallery-6.webp",
+        title: "",
+        caption: "",
+      },
     ],
     links: {
-      live: "",
-      code: "https://github.com/md-danishraza",
+      live: "https://prolearn-lms.vercel.app/",
+      code: "https://github.com/md-danishraza?tab=repositories&q=LMS",
     },
   },
   {
@@ -242,10 +258,15 @@ export const fullstackProjects = [
         title: "Tenant Billing & Lease Overview",
         caption: "Transparent monthly statements and lease milestone tracking.",
       },
+      {
+        src: "/projects/urbankey/gallery-4.webp",
+        title: "Cluster Map",
+        caption: "Geospatially groups rental listings and shows count of property",
+      },
     ],
     links: {
-      live: "",
-      code: "https://github.com/md-danishraza",
+      live: "http://urban-key-one.vercel.app/",
+      code: "https://github.com/md-danishraza/UrbanKey",
     },
   },
 ];

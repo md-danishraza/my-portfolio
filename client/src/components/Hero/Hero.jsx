@@ -58,13 +58,13 @@ function Hero() {
         <div className={styles["hero-content"]}>
           {/* Left Column - Info */}
           <div className={styles.info}>
-            <div className={styles["info-badge"]}>
+            {/* <div className={styles["info-badge"]}>
               <span className={styles["badge-text"]}>
                 Welcome to my portfolio
                 <br /> A showcase of creativity and craft
               </span>
               <span className={styles["badge-dot"]}></span>
-            </div>
+            </div> */}
 
             <h1 className={styles["hero-title"]}>
               <span className={styles["title-greeting"]}>Hi, I'm</span>
@@ -164,7 +164,7 @@ function Hero() {
 
             <div className={styles["image-container"]}>
               {/* Floating elements */}
-              <div
+              {/* <div
                 className={`${styles["floating-element"]} ${styles["element-1"]}`}
               >
                 <span>React</span>
@@ -178,7 +178,7 @@ function Hero() {
                 className={`${styles["floating-element"]} ${styles["element-3"]}`}
               >
                 <span>JS/TS</span>
-              </div>
+              </div> */}
 
               {/* 2D Image View */}
               <div
@@ -202,7 +202,7 @@ function Hero() {
                         width="250"
                         height="250"
                       >
-                        <ProfileImage profile="/profile.jpg" />
+                        <ProfileImage profile="/profile-2.webp" />
                       </pattern>
                       <linearGradient
                         id="svg-glow"

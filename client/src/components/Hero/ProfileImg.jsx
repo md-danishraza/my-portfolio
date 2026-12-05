@@ -12,7 +12,7 @@ const ProfileImage = memo(({ profile }) => (
     fetchpriority="high" // ← Critical!
     loading="eager" // ← Don't lazy load LCP element
     style={{
-      transform: "scale(1.5) translateY(20px) translateX(5px)", // Adjust this value to zoom in/out
+      transform: "scale(1) translateY(20px) translateX(5px)", // Adjust this value to zoom in/out
       transformOrigin: "center",
     }}
   />

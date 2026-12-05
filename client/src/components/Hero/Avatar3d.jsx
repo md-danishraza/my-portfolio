@@ -1,6 +1,6 @@
 // src/components/Hero/Avatar3D.jsx
-import React, { Suspense, useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import React, { Suspense, useEffect, useState, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   useGLTF,
   OrbitControls,
@@ -20,10 +20,48 @@ const LoaderFallback = () => (
   </Html>
 );
 
+// Custom controls for 45-degree oscillation
+const OscillatingControls = () => {
+  const controlsRef = useRef(null);
+  const baseSpeed = 1.2;
+
+  useFrame(() => {
+    if (controlsRef.current) {
+      const angle = controlsRef.current.getAzimuthalAngle();
+      const limit = Math.PI / 4; // 45 degrees in radians
+
+      // Bounce left/right when hitting the limits
+      if (angle >= limit) {
+        controlsRef.current.autoRotateSpeed = -Math.abs(baseSpeed);
+      } else if (angle <= -limit) {
+        controlsRef.current.autoRotateSpeed = Math.abs(baseSpeed);
+      }
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      enableZoom={true}
+      zoomSpeed={0.8}
+      enablePan={false}
+      autoRotate={true}
+      autoRotateSpeed={baseSpeed}
+      minPolarAngle={Math.PI / 3}
+      maxPolarAngle={Math.PI / 1.8}
+      minAzimuthAngle={-Math.PI / 4} // Prevents user dragging past -45deg
+      maxAzimuthAngle={Math.PI / 4}  // Prevents user dragging past +45deg
+      minDistance={3}
+      maxDistance={7}
+      enableDamping={true}
+      dampingFactor={0.05}
+    />
+  );
+};
+
 // The actual 3D Model component
 const Model = ({ isDark }) => {
-  // const { scene } = useGLTF("/avatar/avatar-v2.glb");
-  const { scene } = useGLTF("/avatar/avatar_cartoonist2.glb");
+  const { scene } = useGLTF("/avatar/output.glb");
 
   // Clone scene to avoid mutations
   const clonedScene = scene.clone();
@@ -33,10 +71,7 @@ const Model = ({ isDark }) => {
     clonedScene.traverse((child) => {
       if (child.isMesh && child.material) {
         if (isDark) {
-          // Dark theme adjustments
-          if (child.material.color) {
-            // Optional: Adjust colors for dark mode
-          }
+          // Optional: Adjust specific material properties for dark mode here
         }
       }
     });
@@ -45,9 +80,9 @@ const Model = ({ isDark }) => {
   return (
     <primitive
       object={clonedScene}
-      scale={2}
-      position={[0, -0.5, 0]}
-      rotation={[0, 0, 0]}
+      scale={1.8}
+      position={[0, 0, 0]}
+      rotation={[-0.05, 0, 0]}
     />
   );
 };
@@ -58,12 +93,13 @@ const Avatar3D = () => {
 
   // Listen for theme changes
   useEffect(() => {
-    const observer = new MutationObserver(() => {
+    const checkTheme = () => {
       setIsDark(document.body.classList.contains("dark"));
-    });
-
-    observer.observe(document.body, { attributes: true });
-    setIsDark(document.body.classList.contains("dark"));
+    };
+    
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    checkTheme();
 
     return () => observer.disconnect();
   }, []);
@@ -75,15 +111,21 @@ const Avatar3D = () => {
         className={styles.canvas}
         dpr={[1, 2]} // Responsive pixel ratio
       >
-        {/* Lighting */}
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[10, 10, 5]} intensity={1.2} />
+        {/* Lighting - Boosted intensities when in dark mode */}
+        <ambientLight intensity={isDark ? 1.5 : 0.8} />
+        <directionalLight 
+          position={[10, 10, 5]} 
+          intensity={isDark ? 2.5 : 1.2} 
+        />
         <directionalLight
           position={[-5, 5, 5]}
-          intensity={0.5}
+          intensity={isDark ? 1.0 : 0.5}
           color="#9b59b6"
         />
-        <pointLight position={[0, 3, 2]} intensity={0.8} />
+        <pointLight 
+          position={[0, 3, 2]} 
+          intensity={isDark ? 1.5 : 0.8} 
+        />
 
         {/* Environment lighting based on theme */}
         <Environment preset={isDark ? "night" : "city"} />
@@ -93,8 +135,8 @@ const Avatar3D = () => {
 
           {/* Dynamic contact shadow */}
           <ContactShadows
-            position={[0, -1.5, 0]}
-            opacity={0.6}
+            position={[0, -2, 0]}
+            opacity={isDark ? 0.8 : 0.6} // Make shadow slightly darker in dark mode
             scale={8}
             blur={2.5}
             far={4}
@@ -103,31 +145,14 @@ const Avatar3D = () => {
           />
         </Suspense>
 
-        {/* Orbit controls with better limits */}
-        <OrbitControls
-          enableZoom={true}
-          zoomSpeed={0.8}
-          enablePan={false}
-          autoRotate={true}
-          autoRotateSpeed={1.2}
-          minPolarAngle={Math.PI / 3}
-          maxPolarAngle={Math.PI / 1.8}
-          minDistance={3}
-          maxDistance={7}
-          enableDamping={true}
-          dampingFactor={0.05}
-        />
+        {/* Oscillating Orbit Controls */}
+        <OscillatingControls />
       </Canvas>
-
-      {/* Instruction hint */}
-      <div className={styles.hint}>
-        <span>✨ Drag to rotate avatar</span>
-      </div>
     </div>
   );
 };
 
-// Preload the model
-useGLTF.preload("/avatar/avatar.glb");
+// Preload the correct optimized model
+useGLTF.preload("/avatar/output.glb");
 
 export default Avatar3D;
