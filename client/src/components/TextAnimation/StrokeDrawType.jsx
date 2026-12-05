@@ -192,6 +192,7 @@ export function StrokeDrawType({
   fontFamily = "var(--main-font)",
   letterSpacing = 0.015,
   align = "center",
+  inline = false,
   autoplay = true,
   freezeAt,
   seed,
@@ -651,11 +652,12 @@ export function StrokeDrawType({
   const maxWidth = vb ? (vb[2] * fontSize) / FS : undefined;
 
   const alignClass = styles[`align-${align}`] || styles["align-center"];
+  const inlineClass = inline ? styles.inline : "";
 
   return (
     <div
       ref={rootRef}
-      className={`${styles["stroke-draw-root"]} ${alignClass} ${className}`}
+      className={`${styles["stroke-draw-root"]} ${alignClass} ${inlineClass} ${className}`}
       role={ariaLabel ? "group" : undefined}
       aria-label={ariaLabel}
     >
@@ -666,7 +668,8 @@ export function StrokeDrawType({
         viewBox={vb ? vb.map((v) => v.toFixed(2)).join(" ") : "0 -100 900 130"}
         className={styles["stroke-draw-svg"]}
         style={{
-          maxWidth,
+          width: inline && maxWidth ? maxWidth : undefined,
+          maxWidth: inline ? "100%" : maxWidth,
           aspectRatio: vb ? `${vb[2]} / ${vb[3]}` : undefined,
         }}
       >

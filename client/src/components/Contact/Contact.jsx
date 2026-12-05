@@ -16,6 +16,7 @@ import { toast } from "react-toastify";
 import useScrollReveal from "../../utils/useScrollReveal";
 import Form from "./Form";
 import axios from "axios";
+import StrokeDrawType from "../TextAnimation/StrokeDrawType";
 import styles from "./Contact.module.css";
 
 function Contact() {
@@ -89,7 +90,20 @@ function Contact() {
       <div className={styles["contact-container"]}>
         <div className={styles["section-header"]}>
           <h1 id="contactHeading" className={styles["section-title"]}>
-            Get In <span className={styles["title-highlight"]}>Touch</span>
+            <StrokeDrawType
+              text="Get In Touch"
+              highlightText="Touch"
+              trigger="in-view"
+              align="center"
+              fontSize={58}
+              fontWeight={700}
+              letterSpacing={0.015}
+              strokeWidth={1.6}
+              duration={1.3}
+              stagger={0.08}
+              delay={0.1}
+              drainOnHover
+            />
           </h1>
           <div className={styles["title-decoration"]}>
             <span className={styles.line}></span>

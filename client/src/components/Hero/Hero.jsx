@@ -140,7 +140,7 @@ function Hero() {
               </a>
             </div>
 
-            <div className={styles["hero-social"]}>
+            {/* <div className={styles["hero-social"]}>
               <span className={styles["social-label"]}>Connect with me:</span>
               <div className={styles["social-links"]}>
                 {socialLinks.map((link, index) => (
@@ -156,7 +156,7 @@ function Hero() {
                   </a>
                 ))}
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Right Column - Interactive Scratch-to-3D Portrait */}

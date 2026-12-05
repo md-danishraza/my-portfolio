@@ -9,6 +9,8 @@ import ContributionsTab from "./ContributionsTab";
 import LanguagesTab from "./LanguagesTab";
 import styles from "./GitHubStats.module.css";
 import YearlyContributionGraph from "./YearlyContributionGraph.jsx";
+import StrokeDrawType from "../TextAnimation/StrokeDrawType";
+import WhirlwindText from "../TextAnimation/WhirlwindText";
 
 function GitHubStats() {
   const [data, setData] = useState({
@@ -86,11 +88,28 @@ function GitHubStats() {
         <div className={styles.header}>
           <h2 className={styles.title}>
             <FaGithub className={styles.titleIcon} />
-            GitHub <span className={styles.titleHighlight}>Stats</span>
+            <StrokeDrawType
+              text="GitHub Stats"
+              highlightText="Stats"
+              trigger="in-view"
+              align="center"
+              inline
+              fontSize={52}
+              fontWeight={700}
+              letterSpacing={0.015}
+              strokeWidth={1.6}
+              duration={1.3}
+              stagger={0.08}
+              delay={0.1}
+              drainOnHover
+            />
           </h2>
-          <p className={styles.subtitle}>
-            My open source contributions and activity
-          </p>
+          <WhirlwindText
+            text="My open source contributions and activity"
+            trigger="in-view"
+            delay={0.35}
+            className={styles.subtitle}
+          />
         </div>
 
         {/* Profile Card */}

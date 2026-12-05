@@ -26,11 +26,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
 }
 
 .titleIcon {
   color: var(--highlight);
+  flex-shrink: 0;
   animation: spin 10s linear infinite;
 }
 

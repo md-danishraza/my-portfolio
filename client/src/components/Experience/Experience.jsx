@@ -5,6 +5,8 @@ import { FaCalendar, FaMapMarkerAlt, FaBriefcase } from "../icons.jsx";
 import { HiCode, HiOutlineOfficeBuilding } from "../icons.jsx";
 import { MdWork } from "react-icons/md";
 import useScrollReveal from "../../utils/useScrollReveal";
+import StrokeDrawType from "../TextAnimation/StrokeDrawType";
+import WhirlwindText from "../TextAnimation/WhirlwindText";
 import styles from "./Experience.module.css";
 
 function Experience() {
@@ -31,10 +33,28 @@ function Experience() {
         <div className={styles.header}>
           <h2 className={styles.title}>
             <MdWork className={styles.titleIcon} />
-            Professional{" "}
-            <span className={styles.titleHighlight}>Experience</span>
+            <StrokeDrawType
+              text="Professional Experience"
+              highlightText="Experience"
+              trigger="in-view"
+              align="center"
+              inline
+              fontSize={46}
+              fontWeight={700}
+              letterSpacing={0.015}
+              strokeWidth={1.6}
+              duration={1.35}
+              stagger={0.06}
+              delay={0.1}
+              drainOnHover
+            />
           </h2>
-          <p className={styles.subtitle}>My journey in software development engineering</p>
+          <WhirlwindText
+            text="My journey in software development engineering"
+            trigger="in-view"
+            delay={0.35}
+            className={styles.subtitle}
+          />
         </div>
 
         {/* Timeline */}

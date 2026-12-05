@@ -7,6 +7,12 @@
   cursor: pointer;
 }
 
+.inline {
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
 .align-left {
   justify-content: flex-start;
 }
