@@ -1,0 +1,624 @@
+/* src/components/Projects/FullStackShowcase.module.css */
+.sliderWrapper {
+  position: relative;
+  width: 100%;
+  height: clamp(560px, 82vh, 840px);
+  margin: 2.5rem 0 0;
+  overflow: hidden;
+  background: var(--c3);
+  color: var(--main-color);
+  font-family: var(--second-font);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--inset);
+  user-select: none;
+  outline: none;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Signature portfolio highlight hairlines (matches Project & Experience sections) */
+.sliderWrapper::before,
+.sliderWrapper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--highlight), transparent);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.sliderWrapper::before {
+  top: 0;
+}
+
+.sliderWrapper::after {
+  bottom: 0;
+}
+
+/* ---------- MEDIA LAYERS ---------- */
+.fallbackImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  filter: var(--image-filter, brightness(1) contrast(1.1) saturate(1.2));
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fallbackImage.hidden {
+  opacity: 0;
+}
+
+.webglCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.sliderWrapper.loaded .webglCanvas {
+  opacity: 1;
+}
+
+/* Theme-aware scrim keeps WebGL artwork visible while preserving contrast for --main-color */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(252, 247, 201, 0.76) 0%,
+      rgba(240, 243, 189, 0.56) 55%,
+      rgba(232, 239, 179, 0.84) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(252, 247, 201, 0.84) 0%,
+      transparent 22%,
+      transparent 66%,
+      rgba(252, 247, 201, 0.92) 100%
+    );
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  transition: background 0.3s ease;
+}
+
+:global(body.dark) .scrim {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(3, 3, 3, 0.56) 0%,
+      rgba(3, 3, 3, 0.38) 55%,
+      rgba(3, 3, 3, 0.8) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(3, 3, 3, 0.76) 0%,
+      transparent 22%,
+      transparent 66%,
+      rgba(3, 3, 3, 0.92) 100%
+    );
+}
+
+/* ---------- TOP BAR ---------- */
+.topBar {
+  position: absolute;
+  top: clamp(1.25rem, 3vw, 2.25rem);
+  left: clamp(1.25rem, 4vw, 3.25rem);
+  right: clamp(1.25rem, 4vw, 3.25rem);
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--main-font);
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--main-color);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--highlight);
+  box-shadow: 0 0 12px var(--highlight);
+}
+
+.roleMeta {
+  font-family: var(--second-font);
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: var(--main-color);
+  opacity: 0.75;
+}
+
+/* ---------- EDGE SLIDE COUNTERS ---------- */
+.edgeCounter {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 0.25rem;
+  color: var(--main-color);
+  opacity: 0.72;
+  font-family: var(--main-font);
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.edgeCounter:hover,
+.edgeCounter:focus-visible {
+  color: var(--highlight);
+  opacity: 1;
+  outline: none;
+}
+
+.edgeLeft {
+  left: clamp(1rem, 3.5vw, 3rem);
+}
+
+.edgeRight {
+  right: clamp(1rem, 3.5vw, 3rem);
+}
+
+.edgeArrow {
+  font-size: 1.35em;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.edgeCounter:hover .edgeArrow,
+.edgeCounter:focus-visible .edgeArrow {
+  opacity: 1;
+}
+
+/* ---------- CENTER CONTENT ---------- */
+.slideContent {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4.5rem clamp(3.5rem, 10vw, 8rem) 7.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.projectSubtitle {
+  font-family: var(--main-font);
+  font-size: clamp(0.68rem, 1vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--highlight);
+  margin-bottom: 0.9rem;
+  position: relative;
+  display: inline-block;
+}
+
+.projectSubtitle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: var(--highlight);
+  opacity: 0.25;
+  border-radius: 4px;
+}
+
+.slideTitle {
+  font-family: var(--main-font);
+  font-size: clamp(2.2rem, 5.5vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 2px;
+  color: var(--main-color);
+  margin: 0.25rem 0 0.95rem;
+  perspective: 600px;
+}
+
+/* Prevent global `* { transition: .5s ease }` in index.css from interfering with GSAP */
+.char {
+  display: inline-block;
+  opacity: 0;
+  transition: none !important;
+  will-change: transform, opacity, filter;
+}
+
+.slideDescription {
+  font-family: var(--second-font);
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--main-color);
+  opacity: 0.88;
+  max-width: 58ch;
+  margin: 0 0 1.5rem;
+  transition: none !important;
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  transition: none !important;
+}
+
+.stackList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stackList li {
+  font-family: var(--second-font);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--main-color);
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  background: var(--c3);
+  border: 1px solid var(--border-color);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+:global(body.dark) .stackList li {
+  background: var(--c2);
+}
+
+.stackList li:hover {
+  border-color: var(--highlight);
+  transform: translateY(-2px);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Signature portfolio CTA button (matches .footer-cta & .load-more) */
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.75rem;
+  background: transparent;
+  border: 2px solid var(--highlight);
+  border-radius: 50px;
+  color: var(--main-color);
+  font-family: var(--main-font);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.ctaButton::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: var(--highlight);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+}
+
+.ctaButton:hover,
+.ctaButton:focus-visible {
+  color: var(--c1);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px var(--highlight);
+  outline: none;
+}
+
+.ctaButton:hover::before,
+.ctaButton:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.codeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 50px;
+  border: 2px solid var(--border-color);
+  background: var(--c3);
+  color: var(--main-color);
+  font-family: var(--main-font);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+:global(body.dark) .codeLink {
+  background: var(--c2);
+}
+
+.codeLink:hover,
+.codeLink:focus-visible {
+  border-color: var(--highlight);
+  color: var(--highlight);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* ---------- BOTTOM SLIDE NAVIGATION ---------- */
+.slidesNavigation {
+  position: absolute;
+  left: clamp(1.25rem, 4vw, 3.25rem);
+  right: clamp(1.25rem, 4vw, 3.25rem);
+  bottom: clamp(1.25rem, 3vw, 2.25rem);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.5vw, 2rem);
+}
+
+.slideNavItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--main-color);
+  opacity: 0.55;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.slideNavItem:hover,
+.slideNavItem:focus-visible,
+.slideNavItem.active {
+  opacity: 1;
+  outline: none;
+}
+
+.slideProgressLine {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: var(--border-color);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.slideProgressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: 0%;
+  background: var(--highlight);
+  box-shadow: 0 0 10px var(--highlight);
+  transition: width 0.08s linear;
+}
+
+.slideNavLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-family: var(--main-font);
+  font-size: clamp(0.65rem, 0.95vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slideNavIndex {
+  opacity: 0.6;
+}
+
+.slideNavItem.active .slideNavIndex {
+  color: var(--highlight);
+  opacity: 1;
+}
+
+.slideNavTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media screen and (max-width: 768px) {
+  .sliderWrapper {
+    height: clamp(540px, 82vh, 720px);
+  }
+
+  .roleMeta {
+    display: none;
+  }
+
+  .edgeCounter {
+    top: auto;
+    bottom: 5.5rem;
+    transform: none;
+    font-size: 0.9rem;
+  }
+
+  .edgeLeft {
+    left: 1.25rem;
+  }
+
+  .edgeRight {
+    right: 1.25rem;
+  }
+
+  .edgeArrow {
+    opacity: 0.85;
+  }
+
+  .slideContent {
+    padding: 3.75rem 1.25rem 8.5rem;
+  }
+
+  .slidesNavigation {
+    gap: 0.65rem;
+  }
+
+  .slideNavIndex {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .sliderWrapper {
+    height: 540px;
+  }
+
+  .slideTitle {
+    font-size: 1.85rem;
+    letter-spacing: 1px;
+  }
+
+  .slideDescription {
+    font-size: 0.9rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .stackList li {
+    font-size: 0.68rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  .ctaButton,
+  .codeLink {
+    padding: 0.65rem 1.2rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* ---------- EXPLORE BUILD ZOOM PORTAL ---------- */
+.zoomPortal {
+  position: fixed;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--c1);
+  transition: none !important;
+}
+
+.zoomPortalImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--image-filter, brightness(1) contrast(1.1) saturate(1.2));
+  will-change: transform;
+  transition: none !important;
+}
+
+.zoomPortalScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(252, 247, 201, 0.76) 0%,
+      rgba(240, 243, 189, 0.56) 55%,
+      rgba(232, 239, 179, 0.86) 100%
+    );
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transition: none !important;
+}
+
+:global(body.dark) .zoomPortalScrim {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(3, 3, 3, 0.56) 0%,
+      rgba(3, 3, 3, 0.38) 55%,
+      rgba(3, 3, 3, 0.84) 100%
+    );
+}
+
+.zoomPortalTitleWrap {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.zoomPortalTitle {
+  font-family: var(--main-font);
+  font-size: clamp(2.2rem, 5.5vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 2px;
+  color: var(--main-color);
+  margin: 0.25rem 0 0;
+}

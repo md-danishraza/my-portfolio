@@ -22,7 +22,8 @@ const LoaderFallback = () => (
 
 // The actual 3D Model component
 const Model = ({ isDark }) => {
-  const { scene } = useGLTF("/avatar/avatar-v2.glb");
+  // const { scene } = useGLTF("/avatar/avatar-v2.glb");
+  const { scene } = useGLTF("/avatar/avatar_cartoonist2.glb");
 
   // Clone scene to avoid mutations
   const clonedScene = scene.clone();

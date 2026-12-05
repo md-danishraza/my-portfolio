@@ -4,6 +4,7 @@ import Item from "./Item";
 import useScrollReveal from "../../utils/useScrollReveal";
 import { DataLoader } from "../Loader/Loader";
 import styles from "./Project.module.css";
+import FullStackShowcase from "./FullStackShowcase";
 
 // Static array outside the component so it isn't recreated on every render
 const MENUS = ["All", "Vanilla", "CssLib", "React", "Next", "FullStack"];
@@ -46,11 +47,13 @@ function Project() {
   }
 
   return (
+    <>
+    <FullStackShowcase/>
     <div className={styles["project-section"]} id="projects">
       <div className={styles["project-container"]}>
         <div className={styles["section-header"]}>
           <h1 className={styles["section-title"]}>
-            <span className={styles["title-highlight"]}>My</span> Projects
+            <span className={styles["title-highlight"]}>All</span> Projects
           </h1>
           <p className={styles["section-subtitle"]}>Showcasing my best work</p>
         </div>
@@ -136,6 +139,7 @@ function Project() {
         )}
       </div>
     </div>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 // src/components/Navbar/Navbar.jsx
 import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaGithubSquare,
   FaLinkedin,
@@ -15,6 +16,8 @@ import styles from "./Navbar.module.css";
 function Navbar() {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,9 +27,18 @@ function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menu when clicking on a link
-  const handleLinkClick = () => {
+  // Close menu when clicking on a link (and route back to "/" if on a detail page)
+  const handleLinkClick = (e, sectionId) => {
     setMenu(false);
+    if (location.pathname !== "/") {
+      e.preventDefault();
+      if (sectionId) {
+        navigate("/", { state: { scrollTo: sectionId } });
+      } else {
+        navigate("/");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
   };
 
   // Prevent body scroll when menu is open
@@ -81,30 +93,30 @@ function Navbar() {
 
       {/* Desktop Navigation */}
       <div className={styles.navigations}>
-        <a href="#" className={styles.navlinks} onClick={handleLinkClick}>
+        <a href="#" className={styles.navlinks} onClick={(e) => handleLinkClick(e, null)}>
           HOME
         </a>
         <a
           href="#projects"
           className={styles.navlinks}
-          onClick={handleLinkClick}
+          onClick={(e) => handleLinkClick(e, "projects")}
         >
           PROJECTS
         </a>
-        <a href="#github" className={styles.navlinks} onClick={handleLinkClick}>
+        <a href="#github" className={styles.navlinks} onClick={(e) => handleLinkClick(e, "github")}>
           STATS
         </a>
         <a
           href="#experience"
           className={styles.navlinks}
-          onClick={handleLinkClick}
+          onClick={(e) => handleLinkClick(e, "experience")}
         >
           EXPERIENCE
         </a>
         <a
           href="#contact"
           className={styles.navlinks}
-          onClick={handleLinkClick}
+          onClick={(e) => handleLinkClick(e, "contact")}
         >
           CONTACT
         </a>
@@ -113,7 +125,7 @@ function Navbar() {
       {/* Mobile Menu Overlay */}
       <div
         className={`${styles.mobileOverlay} ${menu ? styles.active : ""}`}
-        onClick={handleLinkClick}
+        onClick={() => setMenu(false)}
       />
 
       {/* Mobile Navigation */}
@@ -132,7 +144,7 @@ function Navbar() {
           <a
             href="#"
             className={styles.mobileNavlink}
-            onClick={handleLinkClick}
+            onClick={(e) => handleLinkClick(e, null)}
           >
             <span className={styles.linkNumber}>01</span>
             <span className={styles.linkText}>HOME</span>
@@ -141,7 +153,7 @@ function Navbar() {
           <a
             href="#projects"
             className={styles.mobileNavlink}
-            onClick={handleLinkClick}
+            onClick={(e) => handleLinkClick(e, "projects")}
           >
             <span className={styles.linkNumber}>02</span>
             <span className={styles.linkText}>PROJECTS</span>
@@ -150,7 +162,7 @@ function Navbar() {
           <a
             href="#github"
             className={styles.mobileNavlink}
-            onClick={handleLinkClick}
+            onClick={(e) => handleLinkClick(e, "github")}
           >
             <span className={styles.linkNumber}>03</span>
             <span className={styles.linkText}>STATS</span>
@@ -159,7 +171,7 @@ function Navbar() {
           <a
             href="#experience"
             className={styles.mobileNavlink}
-            onClick={handleLinkClick}
+            onClick={(e) => handleLinkClick(e, "experience")}
           >
             <span className={styles.linkNumber}>04</span>
             <span className={styles.linkText}>EXPERIENCE</span>
@@ -168,7 +180,7 @@ function Navbar() {
           <a
             href="#contact"
             className={styles.mobileNavlink}
-            onClick={handleLinkClick}
+            onClick={(e) => handleLinkClick(e, "contact")}
           >
             <span className={styles.linkNumber}>05</span>
             <span className={styles.linkText}>CONTACT</span>
