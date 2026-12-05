@@ -14,7 +14,7 @@ const ProfileImage = memo(({ profile }) => (
     style={{
       transform: "scale(1) translateY(20px) translateX(5px)", // Adjust this value to zoom in/out
       transformOrigin: "center",
-    }}
+    }}  
   />
 ));
 

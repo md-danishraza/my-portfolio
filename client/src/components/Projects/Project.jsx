@@ -5,6 +5,8 @@ import useScrollReveal from "../../utils/useScrollReveal";
 import { DataLoader } from "../Loader/Loader";
 import styles from "./Project.module.css";
 import FullStackShowcase from "./FullStackShowcase";
+import StrokeDrawType from "../TextAnimation/StrokeDrawType";
+import WhirlwindText from "../TextAnimation/WhirlwindText";
 
 // Static array outside the component so it isn't recreated on every render
 const MENUS = ["All", "Vanilla", "CssLib", "React", "Next", "FullStack"];
@@ -53,9 +55,28 @@ function Project() {
       <div className={styles["project-container"]}>
         <div className={styles["section-header"]}>
           <h1 className={styles["section-title"]}>
-            <span className={styles["title-highlight"]}>All</span> Projects
+            <StrokeDrawType
+              text="All Projects"
+              highlightText="All"
+              trigger="in-view"
+              align="center"
+              fontSize={58}
+              fontWeight={700}
+              letterSpacing={0.015}
+              strokeWidth={1.6}
+              duration={1.3}
+              stagger={0.08}
+              delay={0.1}
+              drainOnHover
+            />
           </h1>
-          <p className={styles["section-subtitle"]}>Showcasing my best work</p>
+
+          <WhirlwindText
+            text="Showcasing my best work"
+            trigger="in-view"
+            delay={0.35}
+            className={styles["section-subtitle"]}
+          />
         </div>
 
         <div className={styles["filter-wrapper"]}>
