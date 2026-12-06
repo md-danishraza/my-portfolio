@@ -20,7 +20,16 @@ function HeroReveal() {
   const [frontReady, setFrontReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [viewMode, setViewMode] = useState("reveal"); // "reveal" | "3d"
+  const [inView, setInView] = useState(true);
+  const [isScratching, setIsScratching] = useState(false);
+  const [docHidden, setDocHidden] = useState(
+    () => typeof document !== "undefined" && document.hidden
+  );
+
   const viewModeRef = useRef("reveal");
+  const inViewRef = useRef(true);
+  const wakeRef = useRef(null);
+
   const [isCoarse, setIsCoarse] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(hover: none), (pointer: coarse)").matches
@@ -29,7 +38,36 @@ function HeroReveal() {
 
   useEffect(() => {
     viewModeRef.current = viewMode;
+    if (viewMode === "reveal") {
+      wakeRef.current?.();
+    }
   }, [viewMode]);
+
+  useEffect(() => {
+    const onVisibility = () => setDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // Track whether Hero stage is visible in viewport to pause GPU/canvas off-screen
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        inViewRef.current = visible;
+        setInView(visible);
+        if (visible) {
+          wakeRef.current?.();
+        }
+      },
+      { threshold: 0.01, rootMargin: "120px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const handleCanvasReady = useCallback((domElement) => {
     webglCanvasRef.current = domElement;
@@ -38,6 +76,7 @@ function HeroReveal() {
   const handleModelReady = useCallback(() => {
     modelReadyRef.current = true;
     setModelReady(true);
+    wakeRef.current?.();
   }, []);
 
   // Live coarse/touch pointer detection
@@ -50,7 +89,7 @@ function HeroReveal() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Scratch-to-reveal brush engine
+  // Event-driven scratch-to-reveal brush engine (sleeps at 0fps when idle or off-screen)
   useEffect(() => {
     const stage = stageRef.current;
     const figure = figureRef.current;
@@ -63,15 +102,20 @@ function HeroReveal() {
     const mctx = mask.getContext("2d");
     const buf = document.createElement("canvas");
     const bctx = buf.getContext("2d");
+    const frontCache = document.createElement("canvas");
+    const fctx = frontCache.getContext("2d");
 
-    if (!ctx || !mctx || !bctx) return undefined;
+    if (!ctx || !mctx || !bctx || !fctx) return undefined;
 
     let W = 0;
     let H = 0;
     let dpr = 1;
     let isFrontLoaded = false;
+    let frontCacheDirty = true;
     let rafId = null;
+    let wanderTimer = null;
     let disposed = false;
+    let scratchingState = false;
 
     const stamps = [];
     let lastPoint = null;
@@ -81,20 +125,85 @@ function HeroReveal() {
 
     const touchMQ = window.matchMedia("(hover: none), (pointer: coarse)");
 
+    let cachedHighlight =
+      getComputedStyle(document.body).getPropertyValue("--highlight").trim() ||
+      "#ff006e";
+    const themeObserver = new MutationObserver(() => {
+      cachedHighlight =
+        getComputedStyle(document.body).getPropertyValue("--highlight").trim() ||
+        "#ff006e";
+    });
+    themeObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    const syncScratchingState = (next) => {
+      if (scratchingState !== next) {
+        scratchingState = next;
+        setIsScratching(next);
+      }
+    };
+
+    const drawCover = (targetCtx, img, cw, ch) => {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) * 0.5;
+      const dy = ch - dh;
+      targetCtx.drawImage(img, dx, dy, dw, dh);
+    };
+
+    const rebuildFrontCache = () => {
+      if (!isFrontLoaded || frontCache.width === 0 || frontCache.height === 0) return;
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.clearRect(0, 0, frontCache.width, frontCache.height);
+      drawCover(fctx, front, frontCache.width, frontCache.height);
+      frontCacheDirty = false;
+    };
+
+    const wake = () => {
+      if (disposed || rafId !== null) return;
+      if (!inViewRef.current || document.hidden) return;
+      rafId = requestAnimationFrame(render);
+    };
+    wakeRef.current = wake;
+
+    const scheduleIdleAutoWander = () => {
+      if (wanderTimer) clearTimeout(wanderTimer);
+      if (!touchMQ.matches) return;
+      wanderTimer = setTimeout(() => {
+        if (!disposed && inViewRef.current && viewModeRef.current === "reveal") {
+          wake();
+        }
+      }, AUTO_WANDER_IDLE_MS + 50);
+    };
+
     const resize = () => {
       const rect = figure.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap 2D canvas DPR at 1.5 for crisp edges without 2x fill-rate overhead
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = Math.max(rect.width, 1);
       H = Math.max(rect.height, 1);
       const pw = Math.round(W * dpr);
       const ph = Math.round(H * dpr);
-      canvas.width = mask.width = buf.width = pw;
-      canvas.height = mask.height = buf.height = ph;
+      canvas.width = mask.width = buf.width = frontCache.width = pw;
+      canvas.height = mask.height = buf.height = frontCache.height = ph;
+      frontCacheDirty = true;
+      rebuildFrontCache();
+      wake();
     };
 
     const markFrontLoaded = () => {
       isFrontLoaded = true;
+      frontCacheDirty = true;
       setFrontReady(true);
+      rebuildFrontCache();
+      wake();
     };
 
     if (front.complete && front.naturalWidth > 0) {
@@ -144,6 +253,8 @@ function HeroReveal() {
       addStamp(x, y, now);
       lastPoint = { x, y };
       lastMove = now;
+      wake();
+      scheduleIdleAutoWander();
     };
 
     const onPointerMove = (e) => {
@@ -160,8 +271,8 @@ function HeroReveal() {
       lastPoint = null;
     };
 
-    stage.addEventListener("pointermove", onPointerMove);
-    stage.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointermove", onPointerMove, { passive: true });
+    stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointerleave", onPointerLeave);
 
     let resizeObserver;
@@ -171,33 +282,21 @@ function HeroReveal() {
     }
     window.addEventListener("resize", resize);
     resize();
+    scheduleIdleAutoWander();
 
-    const drawCover = (targetCtx, img) => {
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      if (!iw || !ih) return;
-
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const scale = Math.max(cw / iw, ch / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (cw - dw) * 0.5;
-      const dy = ch - dh;
-      targetCtx.drawImage(img, dx, dy, dw, dh);
-    };
-
-    const render = (now) => {
-      if (disposed) return;
+    function render(now) {
+      rafId = null;
+      if (disposed || !inViewRef.current || document.hidden) return;
 
       // Auto-wander only on coarse/touch screens after idle delay
-      if (
+      const shouldAutoWander =
         viewModeRef.current === "reveal" &&
         touchMQ.matches &&
         now - lastMove > AUTO_WANDER_IDLE_MS &&
         W > 0 &&
-        H > 0
-      ) {
+        H > 0;
+
+      if (shouldAutoWander) {
         autoT += 0.016;
         const ax = W * (0.5 + Math.sin(autoT * 1.3) * 0.28);
         const ay = H * (0.36 + Math.sin(autoT * 0.9 + 1) * 0.22);
@@ -215,12 +314,28 @@ function HeroReveal() {
         stamps.shift();
       }
 
-      // 1. Paint organic torn-edge mask
-      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      mctx.clearRect(0, 0, W, H);
+      const hasActiveStamps = stamps.length > 0 && viewModeRef.current === "reveal";
+      syncScratchingState(hasActiveStamps);
 
-      if (stamps.length > 0) {
+      if (frontCacheDirty) {
+        rebuildFrontCache();
+      }
+
+      // Paint cached front portrait (1:1 blit, no resampling)
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (isFrontLoaded && frontCache.width > 0) {
+        ctx.drawImage(frontCache, 0, 0);
+      }
+
+      // Only paint mask & composite live 3D avatar when active stamps exist
+      if (hasActiveStamps) {
+        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mctx.clearRect(0, 0, W, H);
         mctx.fillStyle = "#000000";
+
         for (let i = 0; i < stamps.length; i++) {
           const s = stamps[i];
           const age = now - s.t;
@@ -241,19 +356,7 @@ function HeroReveal() {
             mctx.fill();
           }
         }
-      }
 
-      // 2. Paint front portrait (2D transparent PNG)
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (isFrontLoaded) {
-        drawCover(ctx, front);
-      }
-
-      // 3. Erase scratched region from 2D portrait & composite live 3D avatar inside mask
-      if (stamps.length > 0) {
         ctx.globalCompositeOperation = "destination-out";
         ctx.drawImage(mask, 0, 0);
         ctx.globalCompositeOperation = "source-over";
@@ -273,11 +376,7 @@ function HeroReveal() {
         ) {
           bctx.drawImage(webglCanvas, 0, 0, buf.width, buf.height);
         } else {
-          // Subtle theme-accent glow while 3D GLB streams in
-          const highlight =
-            getComputedStyle(document.body).getPropertyValue("--highlight").trim() ||
-            "#ff006e";
-          bctx.fillStyle = highlight;
+          bctx.fillStyle = cachedHighlight;
           bctx.globalAlpha = 0.25;
           bctx.fillRect(0, 0, buf.width, buf.height);
           bctx.globalAlpha = 1;
@@ -286,14 +385,20 @@ function HeroReveal() {
         ctx.drawImage(buf, 0, 0);
       }
 
-      rafId = requestAnimationFrame(render);
-    };
+      // Stop animation loop completely when resting without active stamps
+      if (hasActiveStamps || shouldAutoWander) {
+        rafId = requestAnimationFrame(render);
+      }
+    }
 
-    rafId = requestAnimationFrame(render);
+    wake();
 
     return () => {
       disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      wakeRef.current = null;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (wanderTimer) clearTimeout(wanderTimer);
+      themeObserver.disconnect();
       front.removeEventListener("load", markFrontLoaded);
       stage.removeEventListener("pointermove", onPointerMove);
       stage.removeEventListener("pointerdown", onPointerDown);
@@ -304,6 +409,7 @@ function HeroReveal() {
   }, []);
 
   const is3DOnly = viewMode === "3d";
+  const avatarActive = inView && !docHidden && (is3DOnly || isScratching);
 
   return (
     <div
@@ -342,24 +448,8 @@ function HeroReveal() {
         </button>
       </div>
 
-      {/* Soft morphing ambient halo */}
+      {/* Soft ambient halo */}
       <div className={styles["image-backdrop"]} aria-hidden="true" />
-
-      {/* Opposing kinetic marquees behind the portrait */}
-      {/* <div className={styles.marquees} aria-hidden="true">
-        <div className={`${styles["marquee-row"]} ${styles["marquee-ghost"]}`}>
-          <span>FULL STACK &middot; MERN &middot; NEXT.JS &middot;</span>
-          <span>FULL STACK &middot; MERN &middot; NEXT.JS &middot;</span>
-          <span>FULL STACK &middot; MERN &middot; NEXT.JS &middot;</span>
-          <span>FULL STACK &middot; MERN &middot; NEXT.JS &middot;</span>
-        </div>
-        <div className={`${styles["marquee-row"]} ${styles["marquee-solid"]}`}>
-          <span>BUILD &middot; SHIP &middot; SCALE &middot; CRAFT &middot;</span>
-          <span>BUILD &middot; SHIP &middot; SCALE &middot; CRAFT &middot;</span>
-          <span>BUILD &middot; SHIP &middot; SCALE &middot; CRAFT &middot;</span>
-          <span>BUILD &middot; SHIP &middot; SCALE &middot; CRAFT &middot;</span>
-        </div>
-      </div> */}
 
       {/* Cutout figure + live 3D avatar + compositing canvas */}
       <div ref={figureRef} className={styles["figure-stage"]}>
@@ -370,6 +460,7 @@ function HeroReveal() {
           aria-hidden={!is3DOnly}
         >
           <Avatar3D
+            active={avatarActive}
             onCanvasReady={handleCanvasReady}
             onModelReady={handleModelReady}
             showShadows={is3DOnly}
