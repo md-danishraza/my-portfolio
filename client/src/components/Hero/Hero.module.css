@@ -1017,13 +1017,13 @@ body.dark .info-badge {
 /* Minimal Reveal / 3D Toggle */
 .minimal-toggle {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 10;
+  top: 0px;
+  right: 0px;
+  z-index: 20;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem;
+  padding: 0.1rem;
   border-radius: 999px;
   background: var(--c3);
   border: 1px solid var(--border-color);

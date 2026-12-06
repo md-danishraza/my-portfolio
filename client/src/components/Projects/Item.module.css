@@ -1,456 +1,442 @@
 /* src/components/Projects/Item.module.css */
 
-/* ===== PROJECT CARD - MODERN DESIGN ===== */
-.projectCard {
+.bentoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--c3);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.25);
+  color: var(--main-color);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+  outline: none;
+}
+
+:global(body.dark) .bentoCard {
+  background: var(--c2);
+}
+
+.bentoCard.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bentoCard:hover,
+.bentoCard:focus-visible {
+  transform: translateY(-5px);
+  border-color: var(--highlight);
+}
+
+/* Top subtle highlight hairline on hover */
+.bentoCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--highlight), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bentoCard:hover::before,
+.bentoCard:focus-visible::before {
+  opacity: 1;
+}
+
+/* ---------- BENTO GRID SPANS (12-COL DESKTOP) ---------- */
+.spanFeature {
+  grid-column: span 7;
+  grid-row: span 2;
+  min-height: 440px;
+}
+
+.spanCompact {
+  grid-column: span 5;
+  grid-row: span 1;
+  min-height: 215px;
+}
+
+.spanMedium {
+  grid-column: span 4;
+  grid-row: span 1;
+  min-height: 260px;
+}
+
+.spanHalf {
+  grid-column: span 6;
+  grid-row: span 1;
+  min-height: 300px;
+}
+
+.spanFull {
+  grid-column: span 12;
+  grid-row: span 1;
+  min-height: 340px;
+}
+
+/* ---------- MEDIA AREA ---------- */
+.mediaWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--c2);
+  flex-shrink: 0;
+}
+
+:global(body.dark) .mediaWrap {
+  background: var(--c1);
+}
+
+.spanFeature .mediaWrap {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+.spanCompact .mediaWrap {
+  aspect-ratio: 21 / 9;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--c2), var(--c3), var(--c2));
+  transition: opacity 0.3s ease;
+}
+
+:global(body.dark) .placeholder {
+  background: linear-gradient(120deg, #121212, #1c1c1c, #121212);
+}
+
+.image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1.02);
+  transition:
+    opacity 0.4s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.image.loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bentoCard:hover .image.loaded {
+  transform: scale(1.05);
+}
+
+.mediaScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(252, 247, 201, 0.92) 0%,
+    rgba(252, 247, 201, 0.38) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+:global(body.dark) .mediaScrim {
+  background: linear-gradient(
+    to top,
+    rgba(12, 12, 12, 0.92) 0%,
+    rgba(12, 12, 12, 0.42) 48%,
+    transparent 100%
+  );
+}
+
+.spanFeature .mediaScrim {
+  background: linear-gradient(
+    to top,
+    rgba(252, 247, 201, 0.96) 0%,
+    rgba(252, 247, 201, 0.72) 42%,
+    rgba(252, 247, 201, 0.14) 100%
+  );
+}
+
+:global(body.dark) .spanFeature .mediaScrim {
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.95) 0%,
+    rgba(10, 10, 10, 0.7) 44%,
+    rgba(10, 10, 10, 0.16) 100%
+  );
+}
+
+/* ---------- TOP FLOATING PILLS ---------- */
+.topPills {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.indexTag {
+  font-family: var(--main-font);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: var(--c3);
+  border: 1px solid var(--border-color);
+  color: var(--main-color);
+}
+
+:global(body.dark) .indexTag {
+  background: rgba(18, 18, 18, 0.9);
+}
+
+.pillGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.liveIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: var(--c3);
+  border: 1px solid var(--border-color);
+  font-family: var(--second-font);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--main-color);
+}
+
+:global(body.dark) .liveIndicator {
+  background: rgba(18, 18, 18, 0.9);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--highlight);
+}
+
+.stackBadge {
+  font-family: var(--main-font);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: var(--c1);
+}
+
+/* ---------- CARD BODY ---------- */
+.cardBody {
+  position: relative;
+  z-index: 3;
+  padding: 1.1rem 1.25rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.spanFeature .cardBody {
+  margin-top: auto;
+  flex: 0 0 auto;
+  padding: 1.5rem 1.75rem 1.65rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.title {
+  font-family: var(--main-font);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--main-color);
+  transition: color 0.25s ease;
+}
+
+.spanFeature .title {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+
+.bentoCard:hover .title {
+  color: var(--highlight);
+}
+
+.yearLabel {
+  font-family: var(--main-font);
+  font-size: 0.65rem;
+  opacity: 0.6;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.description {
+  font-family: var(--second-font);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--main-color);
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spanFeature .description {
+  -webkit-line-clamp: 3;
+  max-width: 58ch;
+  font-size: 0.92rem;
+}
+
+.footerRow {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.quickLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.quickLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--main-color);
+  font-family: var(--second-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.quickLink:hover,
+.quickLink:focus-visible {
+  border-color: var(--highlight);
+  color: var(--highlight);
+  outline: none;
+}
+
+.expandCue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--main-font);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--highlight);
+  margin-left: auto;
+  transition: transform 0.25s ease;
+}
+
+.bentoCard:hover .expandCue {
+  transform: translateX(3px);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media screen and (max-width: 1024px) {
+  .spanFeature {
+    grid-column: span 6;
+    grid-row: span 1;
+    min-height: 340px;
+  }
+
+  .spanCompact,
+  .spanMedium,
+  .spanHalf {
+    grid-column: span 3;
+    min-height: 270px;
+  }
+
+  .spanFull {
+    grid-column: span 6;
+  }
+}
+
+@media screen and (max-width: 680px) {
+  .spanFeature,
+  .spanCompact,
+  .spanMedium,
+  .spanHalf,
+  .spanFull {
+    grid-column: span 1;
+    grid-row: span 1;
+    min-height: auto;
+  }
+
+  .spanFeature .mediaWrap,
+  .spanCompact .mediaWrap {
     position: relative;
-    background: linear-gradient(135deg, var(--c3) 0%, var(--c2) 100%);
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    opacity: 0;
-    transform: translateY(40px) scale(0.95);
-    will-change: transform, box-shadow;
-    backdrop-filter: blur(10px);
-  }
-  
-  .projectCard.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  
-  .projectCard.hide {
-    opacity: 0;
-    transform: translateY(40px) scale(0.95);
-  }
-  
-  .projectCard:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4);
-    border-color: var(--highlight);
-  }
-  
-  /* Card Glow Effect */
-  .cardGlow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(
-      circle at 50% 0%,
-      var(--highlight),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-  
-  .projectCard:hover .cardGlow {
-    opacity: 0.15;
-  }
-  
-  /* ===== IMAGE WRAPPER ===== */
-  .cardImageWrapper {
-    position: relative;
-    width: 100%;
     aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: linear-gradient(135deg, var(--c2) 0%, var(--c3) 100%);
+    height: auto;
   }
-  
-  /* Project Image */
-  .projectImage {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: transform;
+
+  .spanFeature .cardBody {
+    padding: 1.15rem 1.2rem 1.25rem;
   }
-  
-  .projectCard:hover .projectImage {
-    transform: scale(1.1);
-  }
-  
-  .projectImage.loading {
-    opacity: 0;
-  }
-  
-  .projectImage.loaded {
-    opacity: 1;
-    animation: imageReveal 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  @keyframes imageReveal {
-    0% {
-      opacity: 0;
-      transform: scale(1.1);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  
-  /* Image Gradient Overlay */
-  .imageGradient {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 60%;
-    background: linear-gradient(to top, var(--c3), transparent);
-    z-index: 2;
-    pointer-events: none;
-  }
-  
-  /* Image Placeholder */
-  .imagePlaceholder {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
+
+  .spanFeature .mediaScrim {
     background: linear-gradient(
-      90deg,
-      var(--c2) 0%,
-      var(--c3) 25%,
-      var(--c2) 50%,
-      var(--c3) 75%,
-      var(--c2) 100%
+      to top,
+      rgba(252, 247, 201, 0.92) 0%,
+      rgba(252, 247, 201, 0.38) 45%,
+      transparent 100%
     );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
   }
-  
-  @keyframes shimmer {
-    0% {
-      background-position: 200% 0;
-    }
-    100% {
-      background-position: -200% 0;
-    }
-  }
-  
-  /* ===== CARD BADGE ===== */
-  .cardBadge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 15;
-  }
-  
-  .stackTag {
-    display: inline-block;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    color: var(--highlight);
-    padding: 0.35rem 1rem;
-    border-radius: 40px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    transition: all 0.3s ease;
-  }
-  
-  .projectCard:hover .stackTag {
-    background: var(--highlight);
-    color: var(--c1);
-    transform: scale(1.05);
-    border-color: transparent;
-  }
-  
-  /* ===== OVERLAY ===== */
-  .cardOverlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+
+  :global(body.dark) .spanFeature .mediaScrim {
     background: linear-gradient(
-      135deg,
-      rgba(0, 0, 0, 0.95) 0%,
-      rgba(0, 0, 0, 0.85) 100%
+      to top,
+      rgba(12, 12, 12, 0.92) 0%,
+      rgba(12, 12, 12, 0.42) 48%,
+      transparent 100%
     );
-    backdrop-filter: blur(12px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 20;
   }
-  
-  .cardOverlay.active {
-    opacity: 1;
-  }
-  
-  .overlayContent {
-    text-align: center;
-    padding: 1.5rem;
-    transform: translateY(20px) scale(0.95);
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .cardOverlay.active .overlayContent {
-    transform: translateY(0) scale(1);
-  }
-  
-  .overlayIcon {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-    animation: bounce 2s ease infinite;
-  }
-  
-  @keyframes bounce {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-5px);
-    }
-  }
-  
-  .overlayTitle {
-    color: white;
-    font-size: 1.2rem;
-    margin-bottom: 1.2rem;
-    font-family: var(--main-font);
-    font-weight: 600;
-    background: linear-gradient(135deg, #fff, var(--highlight));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  
-  .overlayLinks {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  
-  .overlayLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 40px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.8rem;
-    transition: all 0.3s ease;
-    cursor: pointer;
-  }
-  
-  .overlayLink.live {
-    background: linear-gradient(135deg, var(--highlight), var(--highlight-secondary));
-    color: white
-  }
-  
-  .overlayLink.code {
-    background: transparent;
-    color: white;
-    border: 1.5px solid var(--highlight);
-  }
-  
-  .overlayLink:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  }
-  
-  .overlayLink.live:hover {
-    background: transparent;
-    color: var(--highlight);
-  }
-  
-  .overlayLink.code:hover {
-    background: var(--highlight);
-    color: var(--c1);
-  }
-  
-  .overlayLink svg {
-    transition: transform 0.3s ease;
-  }
-  
-  .overlayLink:hover svg {
-    transform: translateX(3px);
-  }
-  
-  /* Overlay Close Button */
-  .overlayClose {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    color: white;
-  }
-  
-  .overlayClose:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: rotate(90deg);
-  }
-  
-  /* ===== CARD CONTENT ===== */
-  .cardContent {
-    padding: 1.2rem 1.5rem 1.5rem;
-    background: var(--c3);
-    position: relative;
-    z-index: 5;
-  }
-  
-  .cardHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.75rem;
-  }
-  
-  .cardTitle {
-    font-family: var(--main-font);
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--main-color);
-    transition: all 0.3s ease;
-    line-height: 1.3;
-  }
-  
-  .projectCard:hover .cardTitle {
-    color: var(--highlight);
-  }
-  
-  .cardIcon {
-    color: var(--main-color);
-    opacity: 0.5;
-    transition: all 0.3s ease;
-  }
-  
-  .projectCard:hover .cardIcon {
-    opacity: 1;
-    color: var(--highlight);
-    transform: rotate(180deg);
-  }
-  
-  .cardDescription {
-    color: var(--main-color);
-    opacity: 0.7;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    margin-bottom: 1rem;
-    display: -webkit-box;
-  
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  
-  .cardFooter {
-    margin-top: 0.5rem;
-  }
-  
-  .readMore {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--highlight);
-    text-decoration: none;
-    transition: all 0.3s ease;
-    cursor: pointer;
-  }
-  
-  .readMore svg {
-    transition: transform 0.3s ease;
-  }
-  
-  .readMore:hover {
-    gap: 0.8rem;
-  }
-  
-  .readMore:hover svg {
-    transform: translateX(3px);
-  }
-  
-  /* ===== MOBILE TAP INDICATOR ===== */
-  .mobileTapIndicator {
-    margin-top: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
-    color: var(--highlight);
-    font-size: 0.7rem;
-    opacity: 0.7;
-  }
-  
-  /* ===== RESPONSIVE ===== */
-  @media screen and (max-width: 768px) {
-    .projectCard {
-      border-radius: 20px;
-    }
-  
-    .cardContent {
-      padding: 1rem 1.2rem 1.2rem;
-    }
-  
-    .cardTitle {
-      font-size: 1rem;
-    }
-  
-    .cardDescription {
-      font-size: 0.8rem;
-      -webkit-line-clamp: 2;
-    }
-  }
-  
-  @media screen and (max-width: 480px) {
-    .projectCard {
-      transform: translateY(20px);
-    }
-  
-    .overlayLinks {
-      flex-direction: column;
-      width: 100%;
-    }
-  
-    .overlayLink {
-      justify-content: center;
-      width: 100%;
-    }
-  
-    .cardBadge {
-      top: 0.75rem;
-      right: 0.75rem;
-    }
-  
-    .stackTag {
-      font-size: 0.7rem;
-      padding: 0.25rem 0.75rem;
-    }
-  }
-  
-  /* ===== DARK MODE ADJUSTMENTS ===== */
-  body.dark .projectCard {
-    background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
-  }
-  
-  body.dark .cardContent {
-    background: #1a1a1a;
-  }
+}

@@ -66,13 +66,13 @@ function Footer() {
     <footer className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.topRow}>
-          <div className={styles.brand}>
+          {/* <div className={styles.brand}>
             <span className={styles.brandName}>
               <span className={styles.brandDot} aria-hidden="true" />
               MD. DANISH RAZA
             </span>
             <span className={styles.brandRole}>Full Stack Developer</span>
-          </div>
+          </div> */}
 
           <nav className={styles.nav} aria-label="Footer navigation">
             {QUICK_LINKS.map((link) => (

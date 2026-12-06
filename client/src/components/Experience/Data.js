@@ -47,7 +47,7 @@ export const experiences = [
       "Engineered automated web scraping pipelines using Python/JavaScript, BeautifulSoup, Regex and Selenium to extract high-volume structured and unstructured data",
       "Optimized operational workflows and leveraged AI tools to improve data processing efficiency, significantly reducing manual effort while maintaining data accuracy",
     ],
-    technologies: ["Python", "JavaScript", "BeautifulSoup", "Selenium","Playwright", "Regex", "AI Tools","Automation"],
+    technologies: ["Python", "JavaScript","Typescript", "BeautifulSoup", "Selenium","Playwright", "Regex", "AI Tools","Automation"],
     icon: "🔍",
     color: "#ff6b6b",
   },
